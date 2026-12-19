@@ -4,6 +4,7 @@ struct ContentView: View {
     @StateObject private var store = HugoStore()
     @StateObject private var entitlement = EntitlementStore()
     @State private var showPlayer = false
+    @State private var showOrder = false
     @State private var picked: MediaItem?
 
     private let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
@@ -15,6 +16,7 @@ struct ContentView: View {
                 VStack(spacing: 12) {
                     header
                     adBanner
+                    orderBar
                     categoryTabs
                     searchBar
                     if store.filtered.isEmpty { emptyState } else {
@@ -30,6 +32,8 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .task { await store.sync() }
+        .sheet(isPresented: $showOrder) { OrderUnlockView().environmentObject(entitlement) }
         .sheet(isPresented: $showPlayer) {
             if let it = picked { PlayerView(item: it).environmentObject(entitlement) }
         }
@@ -83,6 +87,19 @@ struct ContentView: View {
                 }
             }
         }
+    }
+
+    private var orderBar: some View {
+        Button { showOrder = true } label: {
+            HStack(spacing: 8) {
+                Text(entitlement.isTodayActive ? "● 今日视频权益已开通 · 有效至今晚24:00" : "已购买？点这里查单自动开通 →")
+                    .font(.system(size: 14, weight: .bold)).foregroundColor(entitlement.isTodayActive ? Color(hex: 0x5CF2B6) : Color(hex: 0x1B1300))
+                Spacer()
+                Text(entitlement.isTodayActive ? "续查" : "今日订单").font(.system(size: 11.5, weight: .bold)).foregroundColor(entitlement.isTodayActive ? Color(hex: 0x5CF2B6) : Color(hex: 0x1B1300)).padding(.horizontal, 8).padding(.vertical, 4).overlay(RoundedRectangle(cornerRadius: 8).stroke(entitlement.isTodayActive ? Color(hex: 0x5CF2B6) : Color(hex: 0x1B1300), lineWidth: 1))
+            }.padding(.horizontal, 14).padding(.vertical, 12)
+            .background(entitlement.isTodayActive ? AnyView(HugoTheme.panel) : AnyView(LinearGradient(colors: [Color(hex: 0xFFE08A), Color(hex: 0xFFB347)], startPoint: .leading, endPoint: .trailing))).cornerRadius(14)
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(HugoTheme.gold.opacity(0.5), lineWidth: entitlement.isTodayActive ? 1 : 0))
+        }.buttonStyle(.plain)
     }
 
     private var searchBar: some View {
