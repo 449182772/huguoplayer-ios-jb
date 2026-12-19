@@ -32,7 +32,7 @@ final class OrderViewModel: ObservableObject {
         if r.code == 428 || r.needCaptcha {
             let ch = await OrderAPI.challenge(qq: q, pass: pass)
             if ch.code == 0, let comma = ch.imageDataURL.firstIndex(of: ","), let data = Data(base64Encoded: String(ch.imageDataURL[ch.imageDataURL.index(after: comma)...])) {
-                challengeImage = UIImage(data: data); challengeId = ch.id; answer = ""; msg = "请输入图中字符（不区分大小写），然后点「提交验证码并查单」"; isError = false; busy = false
+                challengeImage = UIImage(data: data); self.challengeId = ch.id; self.answer = ""; msg = "请输入图中字符（不区分大小写），然后点「提交验证码并查单」"; isError = false; busy = false
             } else { msg = ch.msg.isEmpty ? "图形验证码加载失败，请重试" : ch.msg; isError = true; busy = false }
             return
         }
