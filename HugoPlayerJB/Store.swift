@@ -12,6 +12,10 @@ final class HugoStore: ObservableObject {
     @Published var syncing = false
     @Published var lastSync = "尚未同步"
     @Published var progress = 0.0
+    @Published var liveOn = false
+    @Published var online = -1
+    private var liveURL = ""
+    private var liveCh = "1"
     private var byKind: [String: [MediaItem]] = [:]
     private var indexByKind: [String: [String: Int]] = [:]
     private let cacheURL: URL = {
@@ -23,7 +27,7 @@ final class HugoStore: ObservableObject {
 
     var filtered: [MediaItem] {
         items.filter { it in
-            let kindOK = selected == .all || selected == .live || it.kind == selected.rawValue
+            let kindOK = selected == .all || it.kind == selected.rawValue
             let q = search.trimmingCharacters(in: .whitespacesAndNewlines)
             let queryOK = q.isEmpty || it.title.localizedCaseInsensitiveContains(q) || it.subtitle.localizedCaseInsensitiveContains(q)
             return kindOK && queryOK
@@ -58,8 +62,44 @@ final class HugoStore: ObservableObject {
     }
     private func rebuild() {
         var all: [MediaItem] = []
+        if !liveURL.isEmpty {
+            let sub = liveOn ? ("正在直播 · 在线 " + (online >= 0 ? "\(online)" : "…") + " 人") : "直播暂未开播 · 点击进入查看"
+            all.append(MediaItem(id: "live", kind: "live", slug: "", title: "AI TV · 在线直播", cover: "", subtitle: sub, playUrl: liveURL, episodes: 1))
+        }
         for k in SyncParser.kinds { all.append(contentsOf: byKind[k] ?? []) }
         items = all
+    }
+
+    /// 每5秒刷新 AI直播：/live/?n=1 的 anchorUrl/anchorId + /live/status.php?ch= 的 live/online_count。
+    func livePoll() async {
+        while !Task.isCancelled {
+            if let info = await Self.fetchLive() {
+                liveURL = info.url; liveCh = info.ch; liveOn = info.on; online = info.online
+                rebuild()
+                if !syncing && items.count > 1 { status = "AI直播已更新：" + (info.on ? "正在直播 · 在线 \(info.online) 人" : "暂未开播") }
+            }
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+        }
+    }
+
+    nonisolated static func fetchLive() async -> (url: String, ch: String, on: Bool, online: Int)? {
+        func get(_ u: String, timeout: TimeInterval = 12) async -> Data? {
+            guard let url = URL(string: u) else { return nil }
+            var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: timeout)
+            req.setValue("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36", forHTTPHeaderField: "User-Agent")
+            req.setValue("*/*", forHTTPHeaderField: "Accept"); req.setValue("zh-CN,zh;q=0.9", forHTTPHeaderField: "Accept-Language"); req.setValue("https://p389.com/", forHTTPHeaderField: "Referer")
+            guard let (d, r) = try? await URLSession.shared.data(for: req), (r as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+            return d
+        }
+        guard let d = await get("https://p389.com/live/?n=1"), let html = String(data: d, encoding: .utf8), let u = SyncParser.parseLiveUrl(html), !u.isEmpty else { return nil }
+        let ch = SyncParser.parseAnchorId(html) ?? "1"
+        var on = false; var online = -1
+        let enc = ch.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ch
+        if let sd = await get("https://p389.com/live/status.php?ch=" + enc), let obj = try? JSONSerialization.jsonObject(with: sd) as? [String: Any] {
+            on = (obj["live"] as? Bool) ?? false
+            if let n = obj["online_count"] as? NSNumber { online = n.intValue } else if let s = obj["online_count"] as? String { online = Int(s) ?? -1 }
+        }
+        return (u, ch, on, online)
     }
 
     nonisolated static func fetchPage(kind: String, page: Int) async throws -> SyncParser.Parsed {
