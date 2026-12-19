@@ -55,7 +55,7 @@ struct PlayerView: View {
                         }.padding(.horizontal, 14)
                     }.frame(height: 38)
                 } else {
-                    Text(item.kind == "short" ? "抖阴+短视频 · 站点 HLS 代理" : (item.kind == "tk" ? "走光漏点 · HLS直连" : "VIP精品 · 直连 m3u8")).font(.system(size: 12.5, weight: .bold)).foregroundColor(HugoTheme.gold)
+                    Text(item.kind == "live" ? "AI TV 实时直播 · HLS滑窗 · 自动跟播" : (item.kind == "short" ? "抖阴+短视频 · 站点 HLS 代理" : (item.kind == "tk" ? "走光漏点 · HLS直连" : "VIP精品 · 直连 m3u8"))).font(.system(size: 12.5, weight: .bold)).foregroundColor(HugoTheme.gold)
                 }
                 Text(item.subtitle).font(.system(size: 13)).foregroundColor(HugoTheme.sub).lineLimit(2).padding(.horizontal, 16)
                 Spacer(minLength: 4)
