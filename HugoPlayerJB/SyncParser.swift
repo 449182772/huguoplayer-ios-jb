@@ -37,8 +37,8 @@ enum SyncParser {
         default: return base + "/v/vipvideos/?page=\(page)&n=1"
         }
     }
-    static func aiPlayURL(slug: String, episode: Int) -> String {
-        return "https://vv.199688.cc/ai/ts/\(slug)/\(episode)/index.m3u8"
+    static func aiPlayURL(id: String, episode: Int) -> String {
+        return "https://vv.199688.cc/ai/ts/\(id)/\(episode)/index.m3u8"
     }
 
     static func parse(_ kind: String, _ html: String) -> Parsed {
