@@ -62,3 +62,12 @@ bash build_jailbreak_ipa.sh
 - 已装 AppSync Unified/Filza：把 IPA 传到手机，用 Filza 点开安装或 `ipainstaller HugoPlayerJB-jailbreak.ipa`。
 - TrollStore：支持的系统可把 IPA 分享给 TrollStore 安装。
 - 普通未越狱手机：此无签名包不能安装。
+
+## 云构建记录（2026-12-20）
+
+- 仓库：https://github.com/449182772/huguoplayer-ios-jb （Public，main）
+- Actions run 50542751810：build-unsigned-ipa 成功（1m22s）。
+- 产物：dist/cloud/HugoPlayerJB-jailbreak.ipa，128,086字节，SHA-256 AC875513586DED4BA747AB0A2B703E3B37C25C845965C772E84568F6CB867A16。
+- 结构校验：Payload/HugoPlayerJB.app/HugoPlayerJB（Mach-O arm64，547,200字节）+ Info.plist；Bundle com.huguoplayer.ios.jb，版本1.0.0；zip完整性通过。
+- 注意：这是能安装的界面/权益骨架v0.1，真实p389同步和视频源尚未移植，安装后为空数据页；不含任何VPN/代理功能。
+
