@@ -76,7 +76,7 @@ enum SyncParser {
     private static func parseTk(_ html: String) -> Parsed {
         var out = Parsed()
         let ns = html as NSString
-        for m in all(#"<a class="card" href="#" data-id="(\d+)" data-vsrc="([^"]+)" data-ext="([^"]+)"[^>]*>([\s\S]*?)</a>"#, html) {
+        for m in all(##"<a class="card" href="#" data-id="(\d+)" data-vsrc="([^"]+)" data-ext="([^"]+)"[^>]*>([\s\S]*?)</a>"##, html) {
             guard let id = group(ns, m, 1), let vsrc = group(ns, m, 2), let ext = group(ns, m, 3) else { continue }
             let inner = group(ns, m, 4) ?? ""
             let badge = first(#"class="updbadge">([^<]+)<"#, inner)
