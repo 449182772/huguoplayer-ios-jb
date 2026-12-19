@@ -16,7 +16,7 @@ struct PlayerView: View {
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var currentURL: String {
-        if item.kind == "ai" { return SyncParser.aiPlayURL(slug: item.slug, episode: ep) }
+        if item.kind == "ai" { return SyncParser.aiPlayURL(id: item.id, episode: ep) }
         return item.playUrl
     }
 
