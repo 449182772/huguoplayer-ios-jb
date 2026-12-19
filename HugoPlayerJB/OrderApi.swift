@@ -18,7 +18,8 @@ enum OrderAPI {
     static let ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1"
 
     private static func enc(_ s: String) -> String {
-        var allowed = CharacterSet.alphanumerics; allowed.insert(charactersIn: "-._*")
+        // 仅保留 ASCII 未保留字符，其余（含中文取卡密码、+、&、@）全部按 UTF-8 百分号编码。
+        var allowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._*")
         return s.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
     }
     private static func post(act: String, form: String) async throws -> [String: Any] {
