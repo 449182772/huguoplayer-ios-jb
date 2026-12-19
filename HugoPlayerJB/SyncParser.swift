@@ -40,6 +40,25 @@ enum SyncParser {
     static func aiPlayURL(id: String, episode: Int) -> String {
         return "https://vv.199688.cc/ai/ts/\(id)/\(episode)/index.m3u8"
     }
+    /// AI直播：从 /live/?n=1 的 window.__LIVE.anchorUrl 取 HLS 地址，JS 反转义后补全为 https://p389.com/...
+    static func parseLiveUrl(_ html: String) -> String? {
+        guard let raw = first(#"anchorUrl\s*:\s*"((?:[^"\\]|\\.)*)""#, html) else { return nil }
+        return absUrl(jsUnescape(raw))
+    }
+    static func parseAnchorId(_ html: String) -> String? { first(#"anchorId\s*:\s*"([^"]+)""#, html) }
+    static func jsUnescape(_ str: String) -> String {
+        let c = Array(str); var out = ""; var i = 0
+        while i < c.count {
+            if c[i] != "\\" || i + 1 >= c.count { out.append(c[i]); i += 1; continue }
+            let n = c[i + 1]
+            if n == "n" { out.append("\n") } else if n == "r" { out.append("\r") } else if n == "t" { out.append("\t") } else if n == "b" { out.append("\u{8}") } else if n == "f" { out.append("\u{c}") }
+            else if n == "u" && i + 5 < c.count {
+                if let code = UInt32(String(c[(i + 2)...(i + 5)]), radix: 16), let us = UnicodeScalar(code) { out.unicodeScalars.append(us); i += 6; continue } else { out.append(n) }
+            } else { out.append(n) }
+            i += 2
+        }
+        return out
+    }
 
     static func parse(_ kind: String, _ html: String) -> Parsed {
         var p = Parsed()
