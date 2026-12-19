@@ -14,8 +14,8 @@ targets:
       path: HugoPlayerJB/Info.plist
       properties:
         CFBundleDisplayName: 黄果播放器
-        CFBundleShortVersionString: "1.1.0"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "1.1.1"
+        CFBundleVersion: "3"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
