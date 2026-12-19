@@ -33,6 +33,7 @@ struct ContentView: View {
         }
         .preferredColorScheme(.dark)
         .task { await store.sync() }
+        .task { await store.livePoll() }
         .sheet(isPresented: $showOrder) { OrderUnlockView().environmentObject(entitlement) }
         .sheet(isPresented: $showPlayer) {
             if let it = picked { PlayerView(item: it).environmentObject(entitlement) }
@@ -125,7 +126,14 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 6) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0x101724))
-                if let u = URL(string: it.cover) { AsyncImage(url: u) { img in img.resizable().scaledToFill() } placeholder: { ProgressView().tint(HugoTheme.gold) } }
+                if it.kind == "live" {
+                    LinearGradient(colors: [Color(hex: 0x241046), Color(hex: 0x0B1020)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    VStack(spacing: 5) {
+                        Image(systemName: "tv").font(.system(size: 36)).foregroundColor(HugoTheme.gold)
+                        Text("AI TV").font(.system(size: 18, weight: .heavy)).foregroundColor(.white)
+                        HStack(spacing: 4) { Circle().fill(Color(hex: 0xFF3B55)).frame(width: 7, height: 7); Text(store.liveOn ? "LIVE · 在线 \(store.online)" : "直播频道").font(.system(size: 10.5, weight: .bold)).foregroundColor(HugoTheme.gold) }
+                    }
+                } else if let u = URL(string: it.cover) { AsyncImage(url: u) { img in img.resizable().scaledToFill() } placeholder: { ProgressView().tint(HugoTheme.gold) } }
             }
             .frame(height: 150).clipped().cornerRadius(10)
             Text(it.title).font(.system(size: 14, weight: .medium)).foregroundColor(HugoTheme.text).lineLimit(2)
